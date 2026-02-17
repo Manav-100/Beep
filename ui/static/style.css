@@ -1,0 +1,352 @@
+/* --- Global Styles --- */
+:root {
+    --primary-color: #007aff;
+    --primary-hover: #0056b3;
+    --bg-color: #f4f4f9;
+    --card-bg: #ffffff;
+    --text-color: #333;
+    --text-light: #666;
+    --border-color: #e0e0e0;
+    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.6;
+}
+
+a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+/* --- Header --- */
+.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background-color: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.main-header .logo {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-color);
+}
+.main-header .logo a {
+    color: inherit;
+}
+
+.main-header nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.nav-link {
+    font-weight: 500;
+    color: var(--text-light);
+    transition: color 0.2s;
+}
+.nav-link:hover {
+    color: var(--primary-color);
+}
+
+.nav-button {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: background-color 0.2s;
+}
+.nav-button:hover {
+    background-color: var(--primary-hover);
+}
+
+/* --- Chat UI (index.html) --- */
+.chat-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 120px);
+    overflow: hidden;
+}
+
+.chat-window {
+    flex-grow: 1;
+    padding: 1.5rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.message {
+    max-width: 80%;
+    padding: 0.75rem 1.25rem;
+    border-radius: 18px;
+    word-wrap: break-word;
+}
+
+.message p {
+    margin: 0;
+}
+
+.user-message {
+    background-color: var(--primary-color);
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+
+.ai-message {
+    background-color: #eef0f2;
+    color: var(--text-color);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+}
+
+.chat-input-form {
+    display: flex;
+    padding: 1rem;
+    border-top: 1px solid var(--border-color);
+    background-color: #fdfdfd;
+}
+
+#chat-input {
+    flex-grow: 1;
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    font-family: var(--font-family);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+#chat-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(0,122,255,0.1);
+}
+
+#send-btn {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    margin-left: 0.75rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+#send-btn:hover {
+    background-color: var(--primary-hover);
+}
+
+/* --- Form UI (register.html) --- */
+.form-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 2.5rem;
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.form-container h1 {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+.form-container p {
+    font-size: 1rem;
+    color: var(--text-light);
+    margin-bottom: 2.5rem;
+}
+
+#register-form {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.form-step {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+.form-step legend {
+    font-size: 1.25rem;
+    font-weight: 600;
+    padding: 0 0.5rem;
+    margin-left: 0.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.form-group label {
+    font-weight: 500;
+}
+.form-group input[type="text"],
+.form-group input[type="number"],
+.form-group input[type="file"],
+.form-group input[type="date"],
+.form-group input[type="time"],
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: var(--font-family);
+    background-color: #fdfdfd;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-group textarea {
+    resize: vertical;
+}
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(0,122,255,0.1);
+}
+.form-group .form-hint {
+    font-size: 0.875rem;
+    color: var(--text-light);
+    margin: 0;
+}
+.checkbox-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* --- Dynamic Form Buttons --- */
+.btn-primary, .btn-secondary, .btn-remove {
+    padding: 0.75rem 1.25rem;
+    font-size: 1rem;
+    font-weight: 500;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    align-self: flex-start;
+}
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+}
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+}
+.btn-secondary {
+    background-color: #eef0f2;
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+}
+.btn-secondary:hover {
+    background-color: #e0e4e8;
+}
+.btn-remove {
+    background-color: transparent;
+    color: #f44336;
+    padding: 0.25rem;
+    font-size: 1.5rem;
+    line-height: 1;
+    align-self: center;
+}
+.btn-remove:hover {
+    color: #d32f2f;
+    background-color: #fbe9e7;
+}
+
+/* --- Dynamic Service Blocks --- */
+#services-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+.service-block {
+    border: 1px solid #c8d0d8;
+    border-radius: 8px;
+    padding: 1.5rem;
+    background-color: #fcfdff;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+.service-block .btn-remove.remove-service-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+}
+.field-instances-container {
+    grid-column: 1 / -1;
+    margin-top: 1rem;
+}
+.field-instance-list {
+    border-top: 1px dashed var(--border-color);
+    padding-top: 1rem;
+}
+.field-instance-list > label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 1rem;
+}
+.instance-items {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.instance-item {
+    display: grid;
+    grid-template-columns: 2fr 1fr 2fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    background: var(--bg-color);
+    padding: 0.75rem;
+    border-radius: 6px;
+}
+.instance-item.compact {
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+}
+.instance-item input {
+    margin: 0;
+    padding: 0.5rem;
+    font-size: 0.9rem;
+}
+.instance-item .btn-remove-instance {
+    font-size: 1.25rem;
+}

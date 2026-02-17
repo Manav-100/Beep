@@ -1,0 +1,13 @@
+
+services:
+  app:
+    container_name: beats_container
+    build: 
+      context: .
+    image: beats:0.2
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/koode_3
+    working_dir: /koode_3
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload

@@ -1,0 +1,123 @@
+from config import agent_name,collection_name
+from data_loader import connect_to_mongodb, fetch_data, fetch_fields, enrich_data_with_embeddings, save_enriched_data_to_mongodb
+from embedding_models.e5_large_embedding_generator import embedding_dim
+from embedding_generator import generate_field_name_embeddings
+from faiss_index_generator import build_faiss_index
+from top_k_retriever import retrieve_similar_documents
+from generation_models.openchat import generate_response
+from generation_models.context_fetching import fetch_context
+
+
+def initialize_system(query_text):
+    
+    collection = connect_to_mongodb(agent_name, collection_name)
+    if collection is None:
+        print("Error: Collection not found. Exiting.")
+        exit()
+
+    # Fetch and enrich data
+    if collection.find_one({"content_embeddings": {"$exists": True}}):
+        print("Found enriched data in collection.")
+        enriched_data = [
+        {
+            "data": {k: v for k, v in record.items() if k not in ["content_embeddings"]},
+            "content_embeddings": record.get("content_embeddings", {})
+        }
+        for record in collection.find()
+        ]
+  # All records are considered enriched
+    else:
+        raw_data = fetch_data(collection)
+        if not raw_data:
+            print("Error: No raw data found in collection.")
+            exit()
+
+
+        enriched_data = enrich_data_with_embeddings(raw_data,verbose=True)
+    
+        print(f"Enriched data count: {len(enriched_data)}")
+        
+
+        save_enriched_data_to_mongodb(collection, enriched_data,verbose=True)
+        print("Enriched data saved to MongoDB.")
+
+    # Connect to field name collection
+    field_collection = connect_to_mongodb(agent_name, collection_name, field_collection=True)
+    if field_collection.count_documents({}) == 0:
+        print("Field name embeddings not found. Creating new field name embeddings.")
+        field_names = [field for field in fetch_fields(collection) if field not in ["content_embeddings", "_id", "metadata"]]
+
+        if not field_names:
+            print("Error: No fields found to generate embeddings. Exiting.")
+            exit()
+        
+        field_name_embeddings = generate_field_name_embeddings(field_names,verbose=True)
+        if not field_name_embeddings:
+            print("Error: Generated empty field name embeddings. Exiting.")
+            exit()
+
+        # Insert field name embeddings into MongoDB
+        try:
+            field_collection.insert_many([{"field_name": field, "embedding": embedding} for field, embedding in field_name_embeddings.items()])
+            print("Field name embeddings inserted successfully.")
+        except Exception as e:
+            print(f"Error inserting field name embeddings into MongoDB: {e}")
+            exit()
+    else:
+        print("Found Field Name Embeddings in collection.")
+        field_name_embeddings = {
+            item["field_name"]: item["embedding"]
+            for item in field_collection.find()
+        }
+
+    # Check if enriched data and field_name_embeddings are not empty
+    if not enriched_data or not field_name_embeddings:
+        print("Error: Missing enriched data or field name embeddings. Exiting.")
+        exit()
+
+    # Build FAISS index
+    print("Building FAISS index...")
+    #print(enriched_data)
+
+    field_name_index,field_name_meta = build_faiss_index(field_name_embeddings,embedding_dim, type="field", verbose=True)
+
+    print("Retrieving top-k results for field name embeddings...")
+    top_k_field_name_results = retrieve_similar_documents(query_text, field_name_index,field_name_meta, top_k=1)
+    print("Top-k results for field name embeddings:")
+    for idx, result in enumerate(top_k_field_name_results):
+        print(f"Result {idx + 1}: {result}")
+
+    if top_k_field_name_results[0]["score"]>=0.8:
+        selected_fields =[]
+        for result in top_k_field_name_results:
+            selected_fields.append(result["field_name"])
+        
+        filtered_enriched_data = []
+        for record in enriched_data:
+            filtered_record_data = {
+                "data":record.get("data", {}), 
+                "content_embeddings":{field: record.get("content_embeddings", {}).get(field,{}) for field in selected_fields}
+            }
+            filtered_enriched_data.append(filtered_record_data)
+
+        content_index, content_meta = build_faiss_index (filtered_enriched_data, embedding_dim, type="content", verbose=True ) 
+
+        print("Retrieving top-k results for content embeddings...")
+        top_k_content_results = retrieve_similar_documents(query_text, content_index, content_meta, top_k=1)
+        print("Top-k results for content embeddings:")
+        for idx, result in enumerate(top_k_content_results):
+            print(f"Result {idx + 1}: {result}")
+    
+            
+        context=fetch_context(top_k_content_results,collection)
+        if context is not None:
+            output=generate_response(query_text,context=context)
+            print("Generated output:")
+            print(output)
+            
+
+    else:
+        print("I cant find a relevent field name for the query!..Please try again")
+        exit()
+
+    

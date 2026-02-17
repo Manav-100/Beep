@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Associate</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="logo"><a href="/">Beep</a></div>
+        <nav>
+            <a href="#" class="nav-link">Login</a>
+            <a href="/register" class="nav-button">Register</a>
+        </nav>
+    </header>
+
+    <main class="form-container">
+        <h1>Register an Associate</h1>
+        <p>Fill out the form below to register your business or personal service on the Beep platform.</p>
+        
+        <form id="register-form">
+            <fieldset class="form-step">
+                <legend>1. Associate Details</legend>
+                <div class="form-group">
+                    <label for="name">Associate Name</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="associate_description">Associate Description</label>
+                    <textarea id="associate_description" name="associate_description" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="image">Image URL</label>
+                    <input type="text" id="image" name="image" placeholder="https://example.com/image.jpg">
+                </div>
+                <div class="form-group">
+                    <label for="type">Associate Type</label>
+                    <select id="type" name="type" required>
+                        <option value="public_entity">Public Entity (Business, Organization)</option>
+                        <option value="person">Person (Individual, Tutor)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <select id="location" name="location" required>
+                        <option value="Kochi">Kochi</option>
+                        <option value="Aluva">Aluva</option>
+                        <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+                        <option value="Kerala">Kerala</option>
+                        <option value="India">India</option>
+                    </select>
+                </div>
+            </fieldset>
+
+            <fieldset class="form-step">
+                <legend>2. Services</legend>
+                <div id="services-list">
+                    </div>
+                <button type="button" id="add-service-btn" class="btn-secondary">+ Add Service</button>
+            </fieldset>
+
+            <button type="submit" class="btn-primary" id="register-submit-btn">Register Associate</button>
+        </form>
+    </main>
+
+    <template id="service-template">
+        <div class="service-block">
+            <button type="button" class="btn-remove remove-service-btn">×</button>
+            <div class="form-group">
+                <label>Service Description</label>
+                <input type="text" name="associate_service_description" placeholder="e.g., 'Food Menu' or 'Movie Bookings'" required>
+            </div>
+            <div class="form-group">
+                <label>Service Type</label>
+                <select name="service_type" class="service-type-select" required>
+                    <option value="">-- Select a type --</option>
+                    <option value="buy">Buy (Products, Food)</option>
+                    <option value="book">Book (Tickets, Appointments)</option>
+                    <option value="live_service">Live Service (Catering, Taxi)</option>
+                    <option value="fetch">Fetch (User Data, Reports)</option>
+                    <option value="pay">Pay (Bills)</option>
+                    <option value="text_search">Text Search (General Info)</option>
+                </select>
+            </div>
+            <div class="field-instances-container"></div>
+        </div>
+    </template>
+
+    <template id="fields-buy-template">
+        <div class="field-instance-list">
+            <label>Items for Sale (Field Instances)</label>
+            <div class="instance-items">
+                </div>
+            <button type="button" class="btn-secondary btn-add-instance">+ Add Item</button>
+        </div>
+    </template>
+    <template id="instance-buy-item-template">
+        <div class="instance-item">
+            <input type="text" name="product" placeholder="Product Name (e.g., 'Chicken Biriyani')" required>
+            <input type="number" name="price" placeholder="Price" step="0.01" required>
+            <input type="text" name="product_service_description" placeholder="Item Description" required>
+            <button type="button" class="btn-remove btn-remove-instance">×</button>
+        </div>
+    </template>
+
+    <template id="fields-book-template">
+        <div class="field-instance-list">
+            <label>Bookable Items (Field Instances)</label>
+            <div class="instance-items">
+                </div>
+            <button type="button" class="btn-secondary btn-add-instance">+ Add Show/Slot</button>
+        </div>
+    </template>
+    <template id="instance-book-item-template">
+        <div class="instance-item">
+            <input type="text" name="show" placeholder="Show/Service (e.g., 'Manjummel Boys')" required>
+            <input type="number" name="price" placeholder="Price" step="0.01" required>
+            <input type="text" name="product_service_description" placeholder="Description" required>
+            <input type="text" name="seats" placeholder="Seats (e.g., 'A1, A2, B1')">
+            <button type="button" class="btn-remove btn-remove-instance">×</button>
+        </div>
+    </template>
+
+    <template id="fields-live_service-template">
+        <div class="field-instance-list">
+            <label>Live Service Slots (Field Instances)</label>
+            <div class="instance-items">
+                </div>
+            <button type="button" class="btn-secondary btn-add-instance">+ Add Slot</button>
+        </div>
+    </template>
+    <template id="instance-live_service-item-template">
+        <div class="instance-item compact">
+            <input type="text" name="product_service_description" placeholder="Service Description (e.g., 'Catering')" required>
+            <input type="date" name="date" required>
+            <input type="time" name="time" required>
+            <input type="number" name="price" placeholder="Price" step="0.01" required>
+            <button type="button" class="btn-remove btn-remove-instance">×</button>
+        </div>
+    </template>
+
+    <template id="fields-fetch-template">
+        <div class="field-instance-list">
+            <label>Data File for Fetch Service</label>
+            <div class="form-group">
+                <p class="form-hint">Upload the data file (CSV, JSON, PDF) containing the user data this 'fetch' service will provide.</p>
+                <input type="file" name="dynamic_fields" accept=".csv, .json, .pdf, .txt, .xlsx, .xls" required>
+            </div>
+        </div>
+    </template>
+
+    <template id="fields-text_search-template">
+        <div class="field-instance-list">
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="text-search-active" name="active" value="true" checked>
+                <label for="text-search-active">Activate Text Search</label>
+            </div>
+        </div>
+    </template>
+
+    <template id="fields-pay-template">
+        <div class="field-instance-list">
+            <label>Payment Types (Field Instances)</label>
+            <div class="instance-items">
+                </div>
+            <button type="button" class="btn-secondary btn-add-instance">+ Add Payment Type</button>
+        </div>
+    </template>
+    <template id="instance-pay-item-template">
+        <div class="instance-item">
+            <input type="text" name="product_service_description" placeholder="Payment Description (e.g., 'Online Bill Payment')" required>
+            <input type="number" name="price" placeholder="Price (0 for variable)" value="0" step="0.01" required>
+            <button type="button" class="btn-remove btn-remove-instance">×</button>
+        </div>
+    </template>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

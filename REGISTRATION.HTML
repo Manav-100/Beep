@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Associate</title>
+    <style>
+        /* Basic styling for clarity - Use Tailwind or your preferred framework */
+        body { font-family: sans-serif; background-color: #f4f4f4; padding: 20px; color: #333; }
+        .form-container { background-color: #fff; padding: 30px; border-radius: 8px; max-width: 800px; margin: auto; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .form-section { border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 5px; }
+        .form-section h2, .form-section h3 { margin-top: 0; color: #555; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="url"], input[type="number"], textarea, select {
+            width: 95%; /* Adjust width as needed */
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        textarea { resize: vertical; min-height: 80px; }
+        button {
+            background-color: #007bff; color: white; padding: 12px 20px; border: none;
+            border-radius: 4px; cursor: pointer; font-size: 1rem; margin-top: 10px;
+        }
+        button:hover { background-color: #0056b3; }
+        .radio-group label { display: inline-block; margin-right: 15px; font-weight: normal; }
+        .field-instance { border-left: 3px solid #007bff; padding-left: 15px; margin-bottom: 15px; }
+        .add-button { background-color: #28a745; margin-left: 10px; }
+        .add-button:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h1>Register New Associate</h1>
+
+    <form id="associate-registration-form">
+
+        <div class="form-section">
+            <h2>Associate Information</h2>
+            <div>
+                <label for="name">Associate Name:</label>
+                <input type="text" id="name" name="name" placeholder="e.g., Mariyas Curry House" required>
+            </div>
+            <div>
+                <label for="description">Associate Description:</label>
+                <textarea id="description" name="description" placeholder="Describe the associate and its main offerings..." required></textarea>
+            </div>
+            <div>
+                <label for="image">Image URL (Optional):</label>
+                <input type="url" id="image" name="image" placeholder="https://example.com/image.jpg">
+            </div>
+            <div>
+                <label>Associate Type:</label>
+                <div class="radio-group">
+                    <input type="radio" id="type-public" name="type" value="public_entity" checked>
+                    <label for="type-public">Public Entity (Business, Org, etc.)</label>
+                    <input type="radio" id="type-person" name="type" value="person">
+                    <label for="type-person">Person (Individual)</label>
+                </div>
+            </div>
+            <div>
+                <label for="location">Location:</label>
+                <input type="text" id="location" name="location" placeholder="e.g., Kochi" required>
+                </div>
+        </div>
+
+        <div class="form-section">
+            <h2>Services Offered</h2>
+            <p>Add the services your associate provides.</p>
+
+            <div class="service-block"> <h3>Service 1</h3>
+                <div>
+                    <label for="service_type_1">Service Type:</label>
+                    <select id="service_type_1" name="services[0][service_type]" required>
+                        <option value="">-- Select Type --</option>
+                        <option value="buy">Buy (Products/Food)</option>
+                        <option value="book">Book (Tickets/Appointments)</option>
+                        <option value="live_service">Live Service (Taxi, Tutor, etc.)</option>
+                        <option value="fetch">Fetch (User Data Access)</option>
+                        <option value="pay">Pay (Bill Payments)</option>
+                        <option value="text_search">Text Search (Enable General Search)</option>
+                    </select>
+                </div>
+                 <div>
+                    <label for="service_description_1">Service Description:</label>
+                    <input type="text" id="service_description_1" name="services[0][associate_service_description]" placeholder="e.g., Kerala and Chinese Cuisine, Movie Showtimes" required>
+                </div>
+
+                <h4>Service Items / Details</h4>
+                 <p>Add specific items, slots, or details for this service.</p>
+
+                 <div class="field-instance">
+                    <small>Item 1</small>
+                     <div>
+                        <label for="product_1_1">Product/Show Name (if applicable):</label>
+                        <input type="text" id="product_1_1" name="services[0][field_instances][0][product]" placeholder="e.g., Chicken Biriyani, Manjummel Boys">
+                     </div>
+                      <div>
+                        <label for="price_1_1">Price (if applicable):</label>
+                        <input type="number" id="price_1_1" name="services[0][field_instances][0][price]" placeholder="e.g., 130.00" step="0.01">
+                     </div>
+                     <div>
+                        <label for="item_description_1_1">Item/Slot Description (if applicable):</label>
+                        <textarea id="item_description_1_1" name="services[0][field_instances][0][product_service_description]" placeholder="Detailed description of the item or service slot..."></textarea>
+                     </div>
+                     <div>
+                        <label for="date_1_1">Date (if applicable):</label>
+                        <input type="date" id="date_1_1" name="services[0][field_instances][0][date]">
+                     </div>
+                     <div>
+                        <label for="time_1_1">Time (if applicable):</label>
+                        <input type="time" id="time_1_1" name="services[0][field_instances][0][time]">
+                     </div>
+                     <div>
+                         <input type="checkbox" id="active_1_1" name="services[0][field_instances][0][active]" value="true">
+                         <label for="active_1_1" style="font-weight: normal; display:inline;">Active (for Text Search)</label>
+                     </div>
+                     <small><em>... More fields based on service type ...</em></small>
+                 </div>
+                 <button type="button" class="add-button">Add Another Item/Slot</button>
+            </div>
+
+            <button type="button" class="add-button">Add Another Service</button>
+        </div>
+
+
+        <button type="submit">Register Associate</button>
+
+    </form>
+</div>
+
+</body>
+</html>

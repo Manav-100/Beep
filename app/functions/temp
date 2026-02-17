@@ -1,0 +1,143 @@
+class neo_search_functions(function_base):
+
+    field_templates = ["product", "date", "time", "quantity", "seat", "price", "product_service_description", "live_service", "show", "dynamic_fields","text_search_content","associate_service_description"]
+
+
+    def __init__(self):
+        self.query=[]
+        self.params={}
+
+       
+    
+            
+    def run(self):
+        print(self.query)
+        print(self.params)
+        out=[]
+        with driver.session() as session:
+            result = session.run(self.query,self.params)
+            records=list(result)
+            print(records)
+            if not records:
+                print("no relevant data in database")
+            for record in records:
+                print(record)
+                record_dict=record.data()
+                print(record_dict)
+                templates_returned=record.get("FieldTemplateNames",[])
+                matched_fields=[]
+                try:
+                    for field in templates_returned:
+                        field_key = f"fieldTemplate_{field}"
+                        if field_key in self.params:
+                            matched_fields.append({ "FieldTemplate": field, "value": self.params[field_key] })
+                except:
+                    print("no field templates")
+                if matched_fields:
+                    record_dict["MatchedFields"] = matched_fields
+                out.append(record_dict)
+
+           
+        print(out)
+        return out        
+                    
+    def neo_search_simple(self, **kwargs):
+
+        
+        target_tool = kwargs.get("target_tool")
+        if not target_tool:
+            raise ValueError("System is not identifying base services")
+
+
+        associate_name = kwargs.get("associate_name")
+        associate_type = kwargs.get("associate_type")
+        location = kwargs.get("location")
+        associate_service_description = kwargs.get("associate_service_description")
+
+        match_clauses = [
+            "MATCH (a)-[:PROVIDES]->(st:ServiceTemplate)",
+            "MATCH (a)-[:OFFERS]->(si:ServiceInstance)-[:INSTANCE_OF]->(st)"
+        ]
+
+        self.params["service_template"] = target_tool
+        where_clauses = ["toLower(st.name) CONTAINS toLower($service_template)"]
+
+        if associate_type:
+            where_clauses.append("a.associate_type = $associate_type")
+            self.params["associate_type"] = associate_type
+
+        
+
+        call_clauses = []
+        call_with_clause=[]
+
+        return_clauses = ["a.name AS AssociateName", "a.aID AS AssociateID", "st.name AS ServiceTemplate"]
+
+        if associate_name:
+            self.params["associate_name_embedding"] = e5_embed(associate_name).tolist()[0]
+            call_clauses.append("""
+            #CALL db.index.vector.queryNodes('AssociateIndex', 5, $associate_name_embedding) 
+            #YIELD node AS match_a
+            #WHERE a.name = match_a.name
+""")
+        
+        if location:
+            self.params["location_embedding"] = e5_embed(location).tolist()[0]
+            call_clauses.append("""
+            #CALL db.index.vector.queryNodes('LocationIndex', 5, $location_embedding) 
+            #YIELD node AS match_l
+            #WHERE l.name = match_l.name
+""")
+            match_clauses.append("MATCH (a)-[:LOCATED_IN]->(l)")
+            return_clauses.append("l.name AS Location")
+            call_with_clause.append("l")
+
+
+        if associate_service_description:
+            self.params["service_instance_embedding"] = e5_embed(associate_service_description).tolist()[0]
+            call_clauses.append("""
+            #CALL db.index.vector.queryNodes('ServiceInstanceIndex', 1, $service_instance_embedding) 
+            #YIELD node AS match_si
+            #WHERE si = match_si
+            """)
+
+            return_clauses.append("si.sID AS ServiceID")
+            return_clauses.append("si.name AS ServiceInstance")
+
+        field_where_conditions = []
+        field_templates_found = False
+        for field in self.field_templates:
+            if field in kwargs and kwargs[field]:
+                field_templates_found = True
+                self.params[f"fieldTemplate_value_{field}"] = kwargs[field]
+                self.params[f"fieldTemplate_name_{field}"] = field
+                field_where_conditions.append(f"toLower(ft.name) CONTAINS toLower($fieldTemplate_name_{field})")
+
+        
+        if field_templates_found:
+            call_with_clause.append("ft")
+            match_clauses.append("MATCH (si)-[:USES_FIELD]->(ft:FieldTemplate)")
+            where_clauses.append(f"({ ' OR '.join(field_where_conditions) })")
+            return_clauses.append("collect(DISTINCT ft.name) AS FieldTemplateNames")
+
+        query_parts = []
+        query_parts.extend(match_clauses)
+        if where_clauses:
+            query_parts.append("WHERE " + " AND ".join(where_clauses))
+
+
+        final_with_clauses = "WITH a, si, st" + (", " + ", ".join(call_with_clause) if call_with_clause else "")
+        #final_with_clauses = "WITH " + ", ".join(call_with_clause) if call_with_clause else ""
+        query_parts.append(final_with_clauses)
+        for clause in call_clauses:
+            
+            query_parts.append(clause.strip())
+
+
+        query_parts.append("RETURN " + ", ".join(return_clauses))
+
+        self.query = "\n".join(query_parts)
+
+WITH assoc
+            MATCH (l:Location)
+            WHERE toLower(l.name) = $locName AND (assoc)-[:LOCATED_IN*0..]->(l)
